@@ -13,11 +13,7 @@ public class FileHelper {
             Scanner reader = new Scanner(file);
             while (reader.hasNextLine()) {
                 String data = reader.nextLine();
-                Pattern pattern = Pattern.compile("#[\\w_\\d]+");
-                Matcher matcher = pattern.matcher(data);
-                while (matcher.find()) {
-                    words.add(matcher.group());
-                }
+                words.addAll(selectHashTagsOnlyFromStringAsList(data));
             }
             reader.close();
             return words;
@@ -25,12 +21,15 @@ public class FileHelper {
             System.out.println("input.txt file is supposed to be present at the same folder as launching file");
             e.printStackTrace();
             return Collections.emptyList();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return Collections.emptyList();
         }
     }
 
     protected static List<String> selectRandomWords(List<String> words, int count) {
         if (count > words.size()) {
-            throw new IllegalArgumentException("Not enough words in the list.");
+            throw new IllegalArgumentException(System.getProperty("user.home") + File.separator + "Documents/Hastags/input.txt" + "/// Not enough words in the list.");
         }
 
         List<String> shuffledWords = new ArrayList<>(words);
@@ -47,5 +46,15 @@ public class FileHelper {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    protected static List<String> selectHashTagsOnlyFromStringAsList (String string) {
+        List<String> words = new ArrayList<>();
+        Pattern pattern = Pattern.compile("#[\\w_\\d]+");
+        Matcher matcher = pattern.matcher(string);
+        while (matcher.find()) {
+            words.add(matcher.group());
+        }
+        return words;
     }
 }
